@@ -373,4 +373,36 @@ ${hasH1 ? '' : `      <h1>${esc(page.title)}</h1>\n`}${renderBlocks(blocks)}${['
   )
 }
 
-console.log(`prerender complete: ${2 + PAGES.length} routes`)
+// 404 page — emitted as dist/404.html so Cloudflare Pages answers unmatched
+// paths with a genuine 404 status and this custom page instead of soft-404ing
+// the homepage with HTTP 200 (M46 soft-404 fix, commit 129cc1d re-applied).
+// Built from the app shell so React still boots; canonical and og:url are
+// removed, the Restaurant JSON-LD is stripped, and the robots meta is set to
+// noindex so the not-found page itself never gets indexed.
+{
+  const notFoundDescription =
+    'That page could not be found. See the menu, hours, and directions for The Cajun Menu, authentic Cajun cuisine in Canton, GA.'
+  const inner = `<main>
+      <h1>Page not found</h1>
+      <p>The page you were looking for doesn't exist or has moved. Try one of these instead:</p>
+      <p><a href="/">Home</a> · <a href="/menu">Menu</a> · <a href="/reservations">Reservations</a> · <a href="/order">Order online</a> · <a href="/about">About us</a> · <a href="/contact">Contact</a></p>${factsBlock}
+    </main>`
+  let html = renderPage(shell, {
+    title: 'Page Not Found | The Cajun Menu',
+    description: notFoundDescription,
+    canonical: `${SITE_URL}/`,
+    inner,
+  })
+  html = html
+    .replace(/<link[^>]*rel="canonical"[^>]*>\s*/i, '')
+    .replace(/<meta[^>]*property="og:url"[^>]*>\s*/i, '')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/i, '')
+    .replace(
+      /<meta[^>]*name="robots"[^>]*>/i,
+      '<meta name="robots" content="noindex, follow" />',
+    )
+  fs.writeFileSync(path.join(distRoot, '404.html'), html)
+  console.log('prerendered 404.html')
+}
+
+console.log(`prerender complete: ${2 + PAGES.length} routes + 404`)

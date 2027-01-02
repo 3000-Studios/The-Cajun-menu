@@ -1,7 +1,22 @@
-# Planner SPA
+# Cloudflare Pages redirects/rewrites — thecajunmenu.site
+#
+# Real pages are prerendered into dist/ at build time (scripts/prerender.mjs)
+# and served directly by the asset server. Unmatched paths are answered by
+# dist/404.html with a genuine 404 status. Do NOT re-add a "/* /index.html
+# 200" catch-all: Pages' validator ignores splat -> /index.html rules as
+# infinite loops, and while no 404.html exists the asset server soft-404s
+# (homepage body with HTTP 200) instead.
+#
+# Planner SPA (deliberate, unchanged):
 /planner /project-planner.html 200
-
-# SPA fallback for Vite/React Router
 /planner /project-plan.html 200
+# Deliberate legacy alias (unchanged):
 /privacy-policy /privacy/ 301
-/* /index.html 200
+#
+# Genuine dynamic app routes — client-rendered React Router views with no
+# prerendered page. /admin is the only one. The rewrite target is "/" (the
+# app shell at its directory index): a "/index.html" target is discarded by
+# the validator, and a non-index .html target gets 308-redirected to its
+# clean URL. These patterns never overlap a prerendered page.
+/admin / 200
+/admin/ / 200

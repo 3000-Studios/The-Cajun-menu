@@ -40,3 +40,5 @@ firebase-service-account*.json
 .gitleaks-report.json
 .trivy-report.json
 .semgrep/
+
+!public/robots.txt
